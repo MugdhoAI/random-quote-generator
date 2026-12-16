@@ -1,6 +1,7 @@
 """Command-line interface for the random quote generator."""
 
 import argparse
+import json
 import random
 import sys
 
@@ -49,11 +50,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print quotes whose text contains TEXT, ignoring case.",
     )
     parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print quotes as a JSON array of text and author objects.",
+    )
+    parser.add_argument(
         "--version",
         action="version",
         version=__version__,
     )
     return parser
+
+
+def _print_quotes(quotes, *, as_json: bool, numbered: bool = False) -> None:
+    """Print quotes as JSON, a numbered list, or formatted blocks."""
+    if as_json:
+        payload = [{"text": quote.text, "author": quote.author} for quote in quotes]
+        print(json.dumps(payload, indent=2))
+        return
+    if numbered:
+        for index, quote in enumerate(quotes, start=1):
+            print(f'{index}. "{quote.text}" \u2014 {quote.author}')
+        return
+    for quote in quotes:
+        print(format_quote(quote))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,24 +102,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.search is not None and not args.search.split():
         parser.error("--search must not be blank")
     if args.list:
-        for index, quote in enumerate(QUOTES, start=1):
-            print(f'{index}. "{quote.text}" \u2014 {quote.author}')
+        _print_quotes(QUOTES, as_json=args.json, numbered=True)
         return 0
     if args.daily:
-        print(format_quote(get_daily_quote()))
+        _print_quotes([get_daily_quote()], as_json=args.json)
         return 0
     if args.search is not None:
         matches = search_quotes(args.search)
         if not matches:
-            print(f'No quotes match "{args.search.strip()}".', file=sys.stderr)
+            if args.json:
+                print("[]")
+            else:
+                print(f'No quotes match "{args.search.strip()}".', file=sys.stderr)
             return 1
-        for index, quote in enumerate(matches, start=1):
-            print(f'{index}. "{quote.text}" \u2014 {quote.author}')
+        _print_quotes(matches, as_json=args.json, numbered=True)
         return 0
     rng = random.Random(args.seed) if args.seed is not None else None
     count = args.count if args.count is not None else 1
-    for quote in get_random_quotes(count, rng):
-        print(format_quote(quote))
+    _print_quotes(get_random_quotes(count, rng), as_json=args.json)
     return 0
 
 
