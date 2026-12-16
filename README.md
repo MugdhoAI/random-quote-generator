@@ -47,6 +47,24 @@ List every quote in the collection:
 quote --list
 ```
 
+Search the collection for quotes containing a word or phrase, ignoring case:
+
+```bash
+quote --search progress
+```
+
+A search with no matches prints a message to standard error and exits with
+status 1. Add `--json` to any mode for machine readable output, a JSON array
+of objects with `text` and `author` fields:
+
+```bash
+quote --seed 42 --count 2 --json
+quote --search progress --json
+```
+
+`--list`, `--daily`, and `--search` are separate modes: each one rejects
+`--count` and `--seed`, and they cannot be combined with each other.
+
 ## Development
 
 ```bash
