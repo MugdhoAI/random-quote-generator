@@ -35,18 +35,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Number of quotes to print (default: 1).",
     )
-    return parser
-
-
-def main() -> int:
-    """Run the command-line application."""
-    parser = build_parser()
     parser.add_argument(
         "--version",
         action="version",
         version=__version__,
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command-line application."""
+    parser = build_parser()
+    args = parser.parse_args(argv)
     if args.count is not None and args.count < 1:
         parser.error("--count must be at least 1")
     if args.list and args.daily:
