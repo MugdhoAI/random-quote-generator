@@ -1,4 +1,5 @@
 from datetime import date
+import json
 import random
 
 import pytest
@@ -159,3 +160,30 @@ def test_cli_search_rejects_a_blank_query():
     with pytest.raises(SystemExit) as excinfo:
         main(["--search", "   "])
     assert excinfo.value.code == 2
+
+
+def test_cli_json_count_prints_an_array_of_quotes(capsys):
+    assert main(["--seed", "5", "--count", "2", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload) == 2
+    assert all(set(item) == {"text", "author"} for item in payload)
+    assert all(item["author"] == "Random Quote Generator" for item in payload)
+
+
+def test_cli_json_daily_and_list_print_arrays(capsys):
+    assert main(["--daily", "--json"]) == 0
+    assert len(json.loads(capsys.readouterr().out)) == 1
+    assert main(["--list", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert [item["text"] for item in payload] == [quote.text for quote in QUOTES]
+
+
+def test_cli_json_search_prints_matches_or_an_empty_array(capsys):
+    assert main(["--search", "progress", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert [item["text"] for item in payload] == [
+        "Small steps taken consistently can lead to remarkable progress.",
+        "Progress matters more than perfection.",
+    ]
+    assert main(["--search", "no such words here", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out) == []
