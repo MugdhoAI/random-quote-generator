@@ -12,6 +12,16 @@ class Quote:
     text: str
     author: str
 
+    def __post_init__(self) -> None:
+        text = self.text.strip()
+        author = self.author.strip()
+        if not text:
+            raise ValueError("quote text must not be blank")
+        if not author:
+            raise ValueError("quote author must not be blank")
+        object.__setattr__(self, "text", text)
+        object.__setattr__(self, "author", author)
+
 
 QUOTES = (
     Quote("Start where you are. Use what you have. Do what you can.", "Random Quote Generator"),
@@ -48,6 +58,10 @@ def get_random_quotes(count: int, rng: random.Random | None = None) -> list[Quot
     for several quotes never prints the same one twice until every quote
     has appeared once.
     """
+    if isinstance(count, bool) or not isinstance(count, int):
+        raise TypeError("count must be an integer")
+    if count < 1:
+        raise ValueError("count must be at least 1")
     generator = rng if rng is not None else random
     selected: list[Quote] = []
     while len(selected) < count:
