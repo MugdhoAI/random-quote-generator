@@ -187,3 +187,32 @@ def test_cli_json_search_prints_matches_or_an_empty_array(capsys):
     ]
     assert main(["--search", "no such words here", "--json"]) == 1
     assert json.loads(capsys.readouterr().out) == []
+
+
+@pytest.mark.parametrize("text,author", [("", "Author"), ("  ", "Author"),
+                                         ("Text.", ""), ("Text.", "  ")])
+def test_quote_rejects_blank_text_or_author(text, author):
+    with pytest.raises(ValueError):
+        Quote(text, author)
+
+
+def test_quote_strips_surrounding_whitespace():
+    assert Quote("  Keep going.  ", "  Test Author  ") == Quote(
+        "Keep going.", "Test Author"
+    )
+
+
+@pytest.mark.parametrize("count", [0, -1])
+def test_random_quotes_rejects_non_positive_counts(count):
+    from random_quote.quotes import get_random_quotes
+
+    with pytest.raises(ValueError):
+        get_random_quotes(count, random.Random(1))
+
+
+@pytest.mark.parametrize("count", [2.5, True, "3"])
+def test_random_quotes_rejects_non_integer_counts(count):
+    from random_quote.quotes import get_random_quotes
+
+    with pytest.raises(TypeError):
+        get_random_quotes(count, random.Random(1))
