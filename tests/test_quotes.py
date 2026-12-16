@@ -5,7 +5,14 @@ import pytest
 
 from random_quote import __version__
 from random_quote.cli import main
-from random_quote.quotes import QUOTES, Quote, format_quote, get_daily_quote, get_random_quote
+from random_quote.quotes import (
+    QUOTES,
+    Quote,
+    format_quote,
+    get_daily_quote,
+    get_random_quote,
+    search_quotes,
+)
 
 
 def test_quote_collection_is_not_empty():
@@ -95,6 +102,10 @@ def test_cli_count_prints_distinct_quotes(capsys):
         ["--list", "--count", "2"],
         ["--list", "--seed", "5"],
         ["--list", "--daily"],
+        ["--search", "progress", "--count", "2"],
+        ["--search", "progress", "--seed", "5"],
+        ["--search", "progress", "--list"],
+        ["--search", "progress", "--daily"],
     ],
 )
 def test_cli_rejects_flags_that_would_be_ignored(argv):
@@ -115,3 +126,36 @@ def test_cli_version_flag_prints_the_package_version(capsys):
         main(["--version"])
     assert excinfo.value.code == 0
     assert capsys.readouterr().out.strip() == __version__
+
+
+def test_search_quotes_ignores_case_and_repeated_whitespace():
+    matches = search_quotes("  PROGRESS   matters ")
+    assert [quote.text for quote in matches] == [
+        "Progress matters more than perfection."
+    ]
+
+
+def test_search_quotes_returns_nothing_for_no_match_or_blank_query():
+    assert search_quotes("no such words here") == ()
+    assert search_quotes("   ") == ()
+
+
+def test_cli_search_prints_numbered_matches(capsys):
+    assert main(["--search", "progress"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 2
+    assert lines[0].startswith('1. "Small steps')
+    assert lines[1].startswith('2. "Progress matters')
+
+
+def test_cli_search_without_a_match_exits_nonzero(capsys):
+    assert main(["--search", "no such words here"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "No quotes match" in captured.err
+
+
+def test_cli_search_rejects_a_blank_query():
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--search", "   "])
+    assert excinfo.value.code == 2
