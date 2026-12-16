@@ -1,9 +1,9 @@
 from datetime import date
 import random
-import sys
 
 import pytest
 
+from random_quote import __version__
 from random_quote.cli import main
 from random_quote.quotes import QUOTES, Quote, format_quote, get_daily_quote, get_random_quote
 
@@ -29,7 +29,7 @@ def test_format_quote():
 
 
 def test_cli_prints_a_quote(capsys):
-    assert main() == 0
+    assert main([]) == 0
     output = capsys.readouterr().out
     assert output.startswith('"')
     assert "— Random Quote Generator" in output
@@ -41,25 +41,22 @@ def test_daily_quote_is_deterministic_for_a_date():
     assert get_daily_quote(day) in QUOTES
 
 
-def test_cli_count_prints_the_requested_number_of_quotes(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["quote", "--count", "3"])
-    assert main() == 0
+def test_cli_count_prints_the_requested_number_of_quotes(capsys):
+    assert main(["--count", "3"]) == 0
     output = capsys.readouterr().out
     assert sum(1 for line in output.splitlines() if line.startswith('"')) == 3
 
 
-def test_cli_seed_makes_output_reproducible(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["quote", "--seed", "5", "--count", "2"])
-    assert main() == 0
+def test_cli_seed_makes_output_reproducible(capsys):
+    assert main(["--seed", "5", "--count", "2"]) == 0
     first = capsys.readouterr().out
-    assert main() == 0
+    assert main(["--seed", "5", "--count", "2"]) == 0
     second = capsys.readouterr().out
     assert first == second
 
 
-def test_cli_daily_prints_one_quote(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["quote", "--daily"])
-    assert main() == 0
+def test_cli_daily_prints_one_quote(capsys):
+    assert main(["--daily"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 2
     assert lines[0].startswith('"')
@@ -82,9 +79,8 @@ def test_random_quotes_repeat_only_after_a_full_pass():
     assert len(set(selected[: len(QUOTES)])) == len(QUOTES)
 
 
-def test_cli_count_prints_distinct_quotes(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["quote", "--seed", "2", "--count", "5"])
-    assert main() == 0
+def test_cli_count_prints_distinct_quotes(capsys):
+    assert main(["--seed", "2", "--count", "5"]) == 0
     output = capsys.readouterr().out
     printed = [line for line in output.splitlines() if line.startswith('"')]
     assert len(printed) == 5
@@ -94,23 +90,28 @@ def test_cli_count_prints_distinct_quotes(monkeypatch, capsys):
 @pytest.mark.parametrize(
     "argv",
     [
-        ["quote", "--daily", "--count", "2"],
-        ["quote", "--daily", "--seed", "5"],
-        ["quote", "--list", "--count", "2"],
-        ["quote", "--list", "--seed", "5"],
-        ["quote", "--list", "--daily"],
+        ["--daily", "--count", "2"],
+        ["--daily", "--seed", "5"],
+        ["--list", "--count", "2"],
+        ["--list", "--seed", "5"],
+        ["--list", "--daily"],
     ],
 )
-def test_cli_rejects_flags_that_would_be_ignored(monkeypatch, argv):
-    monkeypatch.setattr(sys, "argv", argv)
+def test_cli_rejects_flags_that_would_be_ignored(argv):
     with pytest.raises(SystemExit) as excinfo:
-        main()
+        main(argv)
     assert excinfo.value.code == 2
 
 
-def test_cli_list_prints_every_quote(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["quote", "--list"])
-    assert main() == 0
+def test_cli_list_prints_every_quote(capsys):
+    assert main(["--list"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == len(QUOTES)
     assert lines[0].startswith("1. ")
+
+
+def test_cli_version_flag_prints_the_package_version(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+    assert excinfo.value.code == 0
+    assert capsys.readouterr().out.strip() == __version__
