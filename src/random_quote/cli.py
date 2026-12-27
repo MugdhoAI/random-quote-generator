@@ -73,6 +73,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print quotes as a JSON array of text and author objects.",
     )
     parser.add_argument(
+        "--plain",
+        action="store_true",
+        help="Print only the quote text, one per line, for scripts.",
+    )
+    parser.add_argument(
         "--version",
         action="version",
         version=__version__,
@@ -80,11 +85,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _print_quotes(quotes, *, as_json: bool, numbered: bool = False) -> None:
+def _print_quotes(quotes, *, as_json: bool, numbered: bool = False, plain: bool = False) -> None:
     """Print quotes as JSON, a numbered list, or formatted blocks."""
     if as_json:
         payload = [{"text": quote.text, "author": quote.author} for quote in quotes]
         print(json.dumps(payload, indent=2))
+        return
+    if plain:
+        for quote in quotes:
+            print(quote.text)
         return
     if numbered:
         for index, quote in enumerate(quotes, start=1):
@@ -117,15 +126,17 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"--count cannot be used with {mode}")
         if args.seed is not None:
             parser.error(f"--seed cannot be used with {mode}")
+    if args.plain and args.json:
+        parser.error("--plain and --json cannot be used together")
     if args.date is not None and not args.daily:
         parser.error("--date can only be used with --daily")
     if args.search is not None and not args.search.split():
         parser.error("--search must not be blank")
     if args.list:
-        _print_quotes(QUOTES, as_json=args.json, numbered=True)
+        _print_quotes(QUOTES, as_json=args.json, numbered=True, plain=args.plain)
         return 0
     if args.daily:
-        _print_quotes([get_daily_quote(args.date)], as_json=args.json)
+        _print_quotes([get_daily_quote(args.date)], as_json=args.json, plain=args.plain)
         return 0
     if args.search is not None:
         matches = search_quotes(args.search)
@@ -135,11 +146,11 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(f'No quotes match "{args.search.strip()}".', file=sys.stderr)
             return 1
-        _print_quotes(matches, as_json=args.json, numbered=True)
+        _print_quotes(matches, as_json=args.json, numbered=True, plain=args.plain)
         return 0
     rng = random.Random(args.seed) if args.seed is not None else None
     count = args.count if args.count is not None else 1
-    _print_quotes(get_random_quotes(count, rng), as_json=args.json)
+    _print_quotes(get_random_quotes(count, rng), as_json=args.json, plain=args.plain)
     return 0
 
 

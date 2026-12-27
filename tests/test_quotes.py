@@ -250,3 +250,18 @@ def test_cli_rejects_date_without_daily_or_invalid_dates(argv):
     with pytest.raises(SystemExit) as excinfo:
         main(argv)
     assert excinfo.value.code == 2
+
+
+def test_cli_plain_prints_only_quote_text(capsys):
+    assert main(["--seed", "5", "--count", "2", "--plain"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 2
+    assert all(line in {quote.text for quote in QUOTES} for line in lines)
+    assert main(["--list", "--plain"]) == 0
+    assert capsys.readouterr().out.splitlines() == [q.text for q in QUOTES]
+
+
+def test_cli_rejects_plain_with_json():
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--plain", "--json"])
+    assert excinfo.value.code == 2
