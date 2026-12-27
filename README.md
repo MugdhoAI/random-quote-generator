@@ -29,10 +29,12 @@ Print several quotes at once:
 quote --count 3
 ```
 
-Print the quote of the day (the same quote all day, changing daily):
+Print the quote of the day (the same quote all day, changing daily), or
+preview the quote for another date:
 
 ```bash
 quote --daily
+quote --daily --date 2026-12-31
 ```
 
 Make random selection reproducible with a seed:
@@ -47,7 +49,8 @@ List every quote in the collection:
 quote --list
 ```
 
-Search the collection for quotes containing a word or phrase, ignoring case:
+Search the collection for quotes whose text or author contains a word or
+phrase, ignoring case:
 
 ```bash
 quote --search progress
@@ -64,6 +67,20 @@ quote --search progress --json
 
 `--list`, `--daily`, and `--search` are separate modes: each one rejects
 `--count` and `--seed`, and they cannot be combined with each other.
+`--date` only works with `--daily`.
+
+Print only the quote text, one per line, for scripts:
+
+```bash
+quote --plain
+quote --list --plain
+```
+
+The app also runs as a module:
+
+```bash
+python -m random_quote --daily
+```
 
 ## Development
 
