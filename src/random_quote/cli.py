@@ -1,6 +1,7 @@
 """Command-line interface for the random quote generator."""
 
 import argparse
+from datetime import date
 import json
 import random
 import sys
@@ -13,6 +14,16 @@ from .quotes import (
     get_random_quotes,
     search_quotes,
 )
+
+
+def _parse_date(value: str) -> date:
+    """Parse a YYYY-MM-DD date for argparse, with a clear error."""
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"invalid date {value!r}, expected YYYY-MM-DD"
+        ) from None
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,6 +41,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--daily",
         action="store_true",
         help="Print the quote of the day instead of a random quote.",
+    )
+    parser.add_argument(
+        "--date",
+        type=_parse_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help="With --daily, print the quote of the day for this date.",
     )
     parser.add_argument(
         "--seed",
@@ -99,13 +117,15 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"--count cannot be used with {mode}")
         if args.seed is not None:
             parser.error(f"--seed cannot be used with {mode}")
+    if args.date is not None and not args.daily:
+        parser.error("--date can only be used with --daily")
     if args.search is not None and not args.search.split():
         parser.error("--search must not be blank")
     if args.list:
         _print_quotes(QUOTES, as_json=args.json, numbered=True)
         return 0
     if args.daily:
-        _print_quotes([get_daily_quote()], as_json=args.json)
+        _print_quotes([get_daily_quote(args.date)], as_json=args.json)
         return 0
     if args.search is not None:
         matches = search_quotes(args.search)

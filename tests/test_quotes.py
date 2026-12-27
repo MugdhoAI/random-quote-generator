@@ -229,3 +229,24 @@ def test_random_quotes_never_repeat_back_to_back_across_passes():
 def test_search_quotes_matches_the_author_too():
     assert search_quotes("random quote generator") == QUOTES
     assert search_quotes("generator") == QUOTES
+
+
+def test_cli_daily_date_previews_that_days_quote(capsys):
+    assert main(["--daily", "--date", "2026-11-07"]) == 0
+    expected = get_daily_quote(date(2026, 11, 7))
+    assert capsys.readouterr().out == format_quote(expected) + "\n"
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--date", "2026-11-07"],
+        ["--list", "--date", "2026-11-07"],
+        ["--daily", "--date", "07-11-2026"],
+        ["--daily", "--date", "2026-02-30"],
+    ],
+)
+def test_cli_rejects_date_without_daily_or_invalid_dates(argv):
+    with pytest.raises(SystemExit) as excinfo:
+        main(argv)
+    assert excinfo.value.code == 2
