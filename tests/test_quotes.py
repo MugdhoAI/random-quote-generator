@@ -283,3 +283,8 @@ def test_package_runs_with_python_dash_m():
     )
     assert result.returncode == 0
     assert result.stdout.strip() in {quote.text for quote in QUOTES}
+
+
+def test_quote_as_dict():
+    quote = Quote("Keep going.", "Test Author")
+    assert quote.as_dict() == {"text": "Keep going.", "author": "Test Author"}

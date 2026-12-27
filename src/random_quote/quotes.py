@@ -22,6 +22,10 @@ class Quote:
         object.__setattr__(self, "text", text)
         object.__setattr__(self, "author", author)
 
+    def as_dict(self) -> dict[str, str]:
+        """Return the quote as a plain dictionary, for JSON output."""
+        return {"text": self.text, "author": self.author}
+
 
 QUOTES = (
     Quote("Start where you are. Use what you have. Do what you can.", "Random Quote Generator"),

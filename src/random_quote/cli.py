@@ -88,7 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _print_quotes(quotes, *, as_json: bool, numbered: bool = False, plain: bool = False) -> None:
     """Print quotes as JSON, a numbered list, or formatted blocks."""
     if as_json:
-        payload = [{"text": quote.text, "author": quote.author} for quote in quotes]
+        payload = [quote.as_dict() for quote in quotes]
         print(json.dumps(payload, indent=2))
         return
     if plain:
