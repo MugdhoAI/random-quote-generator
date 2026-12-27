@@ -47,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--search",
         metavar="TEXT",
         default=None,
-        help="Print quotes whose text contains TEXT, ignoring case.",
+        help="Print quotes whose text or author contains TEXT, ignoring case.",
     )
     parser.add_argument(
         "--json",

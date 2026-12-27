@@ -224,3 +224,8 @@ def test_random_quotes_never_repeat_back_to_back_across_passes():
     for seed in range(50):
         selected = get_random_quotes(len(QUOTES) * 3 + 1, random.Random(seed))
         assert all(a != b for a, b in zip(selected, selected[1:]))
+
+
+def test_search_quotes_matches_the_author_too():
+    assert search_quotes("random quote generator") == QUOTES
+    assert search_quotes("generator") == QUOTES

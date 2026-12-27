@@ -78,7 +78,7 @@ def get_random_quotes(count: int, rng: random.Random | None = None) -> list[Quot
 
 
 def search_quotes(query: str) -> tuple[Quote, ...]:
-    """Return quotes whose text contains the query, ignoring case.
+    """Return quotes whose text or author contains the query, ignoring case.
 
     Repeated whitespace in the query is collapsed, and a blank query
     matches nothing.
@@ -86,7 +86,12 @@ def search_quotes(query: str) -> tuple[Quote, ...]:
     normalized = " ".join(query.split()).casefold()
     if not normalized:
         return ()
-    return tuple(quote for quote in QUOTES if normalized in quote.text.casefold())
+    return tuple(
+        quote
+        for quote in QUOTES
+        if normalized in quote.text.casefold()
+        or normalized in quote.author.casefold()
+    )
 
 
 def format_quote(quote: Quote) -> str:
