@@ -216,3 +216,11 @@ def test_random_quotes_rejects_non_integer_counts(count):
 
     with pytest.raises(TypeError):
         get_random_quotes(count, random.Random(1))
+
+
+def test_random_quotes_never_repeat_back_to_back_across_passes():
+    from random_quote.quotes import get_random_quotes
+
+    for seed in range(50):
+        selected = get_random_quotes(len(QUOTES) * 3 + 1, random.Random(seed))
+        assert all(a != b for a, b in zip(selected, selected[1:]))

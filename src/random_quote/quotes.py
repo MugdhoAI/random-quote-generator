@@ -56,7 +56,8 @@ def get_random_quotes(count: int, rng: random.Random | None = None) -> list[Quot
 
     Quotes are drawn in shuffled passes through the collection, so asking
     for several quotes never prints the same one twice until every quote
-    has appeared once.
+    has appeared once, and the same quote never appears twice in a row
+    where one pass ends and the next begins.
     """
     if isinstance(count, bool) or not isinstance(count, int):
         raise TypeError("count must be an integer")
@@ -66,7 +67,13 @@ def get_random_quotes(count: int, rng: random.Random | None = None) -> list[Quot
     selected: list[Quote] = []
     while len(selected) < count:
         take = min(count - len(selected), len(QUOTES))
-        selected.extend(generator.sample(QUOTES, take))
+        batch = generator.sample(QUOTES, take)
+        if selected and len(QUOTES) > 1 and batch[0] == selected[-1]:
+            if len(batch) > 1:
+                batch[0], batch[1] = batch[1], batch[0]
+            else:
+                batch = [generator.choice([q for q in QUOTES if q != selected[-1]])]
+        selected.extend(batch)
     return selected
 
 
