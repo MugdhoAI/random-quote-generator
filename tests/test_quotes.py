@@ -1,4 +1,8 @@
 from datetime import date
+import os
+from pathlib import Path
+import subprocess
+import sys
 import json
 import random
 
@@ -265,3 +269,17 @@ def test_cli_rejects_plain_with_json():
     with pytest.raises(SystemExit) as excinfo:
         main(["--plain", "--json"])
     assert excinfo.value.code == 2
+
+
+def test_package_runs_with_python_dash_m():
+    src = Path(__file__).resolve().parents[1] / "src"
+    env = {**os.environ, "PYTHONPATH": str(src)}
+    result = subprocess.run(
+        [sys.executable, "-m", "random_quote", "--seed", "5", "--plain"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 0
+    assert result.stdout.strip() in {quote.text for quote in QUOTES}
